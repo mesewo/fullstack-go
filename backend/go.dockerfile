@@ -1,16 +1,47 @@
-FROM  golang:1.16-alpine3.13
+# # FROM  golang:1.16-alpine3.13
+# # FROM golang:1.22-alpine3.19
+# FROM golang:1.23-alpine
 
+# WORKDIR /app
+
+# COPY . . 
+
+# # Download and install the dependencies:
+
+# RUN go get -d -v ./...
+
+# # Build the go app
+# RUN go build -o api .
+
+# EXPOSE 8000
+
+# CMD [ "./api" ]
+
+# backend/go.dockerfile
+
+# Build stage
+FROM golang:1.23-alpine AS builder
 WORKDIR /app
 
-COPY . . 
+# Copy go mod files first for better caching
+COPY go.mod go.sum ./
+RUN go mod download
 
-# Download and install the dependencies:
+# Copy source code
+COPY . .
 
-RUN go get -d -v ./...
-
-# Build the go app
+# Build the binary
 RUN go build -o api .
 
+# Final runtime stage (smaller image)
+FROM alpine:latest
+WORKDIR /app
+
+# Copy the binary from builder
+COPY --from=builder /app/api .
+
+# Expose port
 EXPOSE 8000
 
-CMD [ "./api" ]
+# Run
+CMD ["./api"]

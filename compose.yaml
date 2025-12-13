@@ -29,6 +29,18 @@
 #   pgdata: {}
 
 services:
+  next-app:
+    container_name: next-app
+    image: nextapp:1.0.0
+    build: 
+      context: ./frontend
+      dockerfile: next.dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - go-app
   go-app:
     container_name: go-app
     image: goapp:1.0.0
